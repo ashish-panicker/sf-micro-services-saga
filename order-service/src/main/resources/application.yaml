@@ -1,0 +1,33 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: order-service
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false   # We manage type manually
+
+    consumer:
+      group-id: orchestrator-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: com.example.orchestrator.kafka.SagaEventDeserializer
+      properties:
+        spring.json.trusted.packages: "com.example.orderservice.saga.events"
+        spring.json.use.type.headers: false
+
+    listener:
+      ack-mode: RECORD
+
+topics:
+  inventoryCommands: inventory.commands
+  inventoryEvents: inventory.events
+  paymentCommands: payment.commands
+  paymentEvents: payment.events
+  orderEvents: order.events
